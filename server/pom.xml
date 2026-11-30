@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.2</version>
+    <version>4.2.0</version>
     <relativePath/> <!-- lookup parent from repository -->
   </parent>
   
@@ -61,9 +61,9 @@
     <surefire.version>3.6.1</surefire.version>
     <jacoco.version>0.8.16</jacoco.version>
     <checkstyle.version>3.6.0</checkstyle.version>
-    <springboot.version>4.1.2</springboot.version>
+    <springboot.version>4.2.0</springboot.version>
     <jjwt.version>0.13.0</jjwt.version>
-    <flyway.version>13.12.2</flyway.version>
+    <flyway.version>13.13.0</flyway.version>
   </properties>
 
   <!-- Profiles -->
