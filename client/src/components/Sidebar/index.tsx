@@ -1,9 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Nav } from 'react-bootstrap';
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import AuthContext from '../../context/AuthContext';
 import SidebarContext from '../../context/SidebarContext';
+import RecentNotesContext from '../../context/RecentNotesContext';
 import NavButton from '../NavButton';
 import { env } from '../../env';
 import { releaseInfo } from '../../utils/ReleaseVersion';
@@ -23,6 +24,7 @@ interface Props {
 function Sidebar(props: React.PropsWithChildren<Props>): React.ReactNode {
   const { signOut, user } = useContext(AuthContext);
   const { currentPage, setNewPage, isCollapsed, toggleCollapsed } = useContext(SidebarContext);
+  const { recentNotes } = useContext(RecentNotesContext);
   const [lastSeen, setLastSeen] = useState('');
   const { t } = useTranslation();
   const release = releaseInfo(env.VITE_RELEASE, env.VITE_BUILD);
@@ -121,6 +123,30 @@ function Sidebar(props: React.PropsWithChildren<Props>): React.ReactNode {
             </div>
           </NavButton>
         </Nav>
+
+        {/* Rendered only when expanded: nothing about it may show in the collapsed rail */}
+        {!isCollapsed && recentNotes.length > 0 && (
+          <nav className="sidebar-recent-notes px-3" data-testid="recent-notes" aria-label={t('sidebar_recent_notes')}>
+            <h2 className="sidebar-recent-notes-title plus-jakarta-sans-bold">{t('sidebar_recent_notes')}</h2>
+            <ul className="list-unstyled mb-0">
+              {recentNotes.map(note => (
+                <li key={note.id}>
+                  <Link
+                    to={`/home?note=${note.id}`}
+                    className="sidebar-recent-note plus-jakarta-sans-thin"
+                    title={note.title}
+                    onClick={() => {
+                      setNewPage('/home');
+                      props.setIsMobileOpen(false);
+                    }}
+                  >
+                    {note.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         {/* Footer at the bottom */}
         <div className="mt-auto text-center text-muted py-3">

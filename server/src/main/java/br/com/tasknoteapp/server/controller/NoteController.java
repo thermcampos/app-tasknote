@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** This class provides resources to handle notes requests by the client. */
@@ -36,6 +37,17 @@ public class NoteController {
   @GetMapping
   public List<NoteResponse> getAllNotes() {
     return noteService.getAllNotes();
+  }
+
+  /**
+   * Get the most recently updated notes, excluding archived ones.
+   *
+   * @param limit Maximum number of notes to return, defaults to 10 and is capped by the service.
+   * @return List of NoteResponse ordered from the most to the least recently updated.
+   */
+  @GetMapping("/recent")
+  public List<NoteResponse> getRecentNotes(@RequestParam(defaultValue = "10") int limit) {
+    return noteService.getRecentNotes(limit);
   }
 
   /**

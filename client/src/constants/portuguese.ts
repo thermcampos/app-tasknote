@@ -220,6 +220,7 @@ const ptBrTranslations = {
 
   footer_my_account: 'Minha Conta ',
   sidebar_last_seen: 'Último acesso {{time}}',
+  sidebar_recent_notes: 'Notas recentes',
 
   logout: 'Sair'
 };

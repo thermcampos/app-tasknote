@@ -38,6 +38,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class NoteService {
 
+  /** Upper bound for the number of recent notes a single request can ask for. */
+  public static final int MAX_RECENT_NOTES = 50;
+
   private final Logger logger = LoggerFactory.getLogger(getClass());
 
   private final NoteRepository noteRepository;
@@ -85,6 +88,25 @@ public class NoteService {
 
     List<Note> notes = noteRepository.findAllByUserId(user.getId());
     logger.info("{} notes found!", notes.size());
+
+    return buildNoteResponse(notes, user.getId());
+  }
+
+  /**
+   * Get the most recently updated, non-archived notes of the current user.
+   *
+   * @param limit Requested maximum of notes, clamped between 1 and {@link #MAX_RECENT_NOTES}.
+   * @return {@link List} of {@link NoteResponse} from the most to the least recently updated.
+   */
+  @Transactional
+  public List<NoteResponse> getRecentNotes(int limit) {
+    User user = getCurrentUser();
+    int boundedLimit = Math.max(1, Math.min(limit, MAX_RECENT_NOTES));
+
+    logger.info("Get {} recent notes to user ID {}", boundedLimit, user.getId());
+
+    List<Note> notes = noteRepository.findRecentByUserId(user.getId(), boundedLimit);
+    logger.info("{} recent notes found!", notes.size());
 
     return buildNoteResponse(notes, user.getId());
   }
