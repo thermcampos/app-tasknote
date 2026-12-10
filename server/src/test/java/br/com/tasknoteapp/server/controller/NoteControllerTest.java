@@ -81,6 +81,57 @@ class NoteControllerTest {
   }
 
   @Test
+  @DisplayName("Get recent notes should succeed using the default limit")
+  @WithMockUser(username = "user@domain.com", password = "abcde123456A@")
+  void getRecentNotes_defaultLimit_shouldSucceed() throws Exception {
+    NoteResponse note =
+        new NoteResponse(
+            111L, "title", "description", "https://test.com", null, List.of("tag"), false, null,
+            false);
+
+    when(noteService.getRecentNotes(10)).thenReturn(List.of(note));
+
+    mockMvc
+        .perform(
+            get("/rest/notes/recent")
+                .with(csrf().asHeader())
+                .accept(MediaType.APPLICATION_JSON))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].id").value(note.id()))
+        .andExpect(jsonPath("$[0].title").value(note.title()))
+        .andReturn();
+  }
+
+  @Test
+  @DisplayName("Get recent notes should forward the requested limit")
+  @WithMockUser(username = "user@domain.com", password = "abcde123456A@")
+  void getRecentNotes_customLimit_shouldSucceed() throws Exception {
+    when(noteService.getRecentNotes(3)).thenReturn(List.of());
+
+    mockMvc
+        .perform(
+            get("/rest/notes/recent")
+                .param("limit", "3")
+                .with(csrf().asHeader())
+                .accept(MediaType.APPLICATION_JSON))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", Matchers.empty()))
+        .andReturn();
+  }
+
+  @Test
+  @DisplayName("Get recent notes with 401 unauthorized request should fail")
+  void getRecentNotes_unauthorized_shouldFail() throws Exception {
+    mockMvc
+        .perform(
+            get("/rest/notes/recent")
+                .with(csrf().asHeader())
+                .accept(MediaType.APPLICATION_JSON))
+        .andExpect(status().isUnauthorized())
+        .andReturn();
+  }
+
+  @Test
   @DisplayName("Get all notes with 401 unauthorized request should fail")
   void getAllNotes_unauthorized_shouldFail() throws Exception {
     mockMvc
