@@ -115,6 +115,13 @@ const ruTranslations = {
   delete_modal_body: 'Вы уверены, что хотите удалить этот элемент? Это действие не может быть отменено.',
   delete_modal_cancel: 'Отмена',
   delete_modal_confirm: 'Удалить',
+  markdown_modal_close: 'Закрыть',
+  markdown_modal_source: 'Исходник',
+  markdown_modal_copy: 'Копировать',
+  markdown_modal_copied: 'Скопировано!',
+  markdown_modal_edit: 'Редактировать',
+  markdown_modal_save: 'Сохранить заметку',
+  markdown_modal_no_title: 'Без названия',
 
   note_form_title: 'Добавить примечание',
   note_form_untitled: 'Заметка без названия',

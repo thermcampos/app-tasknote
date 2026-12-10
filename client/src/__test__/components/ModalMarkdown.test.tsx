@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, vi, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
 import ModalMarkdown from '../../components/ModalMarkdown';
+import i18n from '../../i18n';
 
 // The read-only Milkdown viewer is unit-tested on its own; here a stand-in
 // keeps the `markdown` contract. Real rendering is covered by Cypress.
@@ -27,7 +28,8 @@ describe('ModalMarkdown Component', () => {
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
     vi.useRealTimers();
     vi.unstubAllGlobals();
     cleanup();
@@ -155,5 +157,43 @@ describe('ModalMarkdown Component', () => {
 
     fireEvent.click(screen.getByText('Close'));
     expect(props.onHide).toHaveBeenCalled();
+  });
+
+  it('should keep the English labels by default', () => {
+    render(<ModalMarkdown {...props} onEdit={vi.fn()} onSave={vi.fn()} />);
+
+    expect(screen.getByText('Close')).toBeDefined();
+    expect(screen.getByTestId('modal-source-button').textContent).toBe('Source');
+    expect(screen.getByTestId('modal-copy-button').textContent).toBe('Copy');
+    expect(screen.getByTestId('modal-edit-button').textContent).toBe('Edit');
+    expect(screen.getByTestId('modal-save-button').textContent).toBe('Save note');
+  });
+
+  it('should use saveButtonLabel instead of the localized default', () => {
+    render(<ModalMarkdown {...props} onSave={vi.fn()} saveButtonLabel="Custom" />);
+
+    expect(screen.getByTestId('modal-save-button').textContent).toBe('Custom');
+  });
+
+  it.each([
+    ['pt_br', ['Fechar', 'Código', 'Copiar', 'Copiado!', 'Alterar', 'Salvar nota', 'Sem título']],
+    ['es', ['Cerrar', 'Fuente', 'Copiar', '¡Copiado!', 'Editar', 'Guardar nota', 'Sin título']],
+    ['ru', ['Закрыть', 'Исходник', 'Копировать', 'Скопировано!', 'Редактировать', 'Сохранить заметку', 'Без названия']],
+  ])('should localize the modal buttons and fallback title for %s', async (lang, labels) => {
+    await i18n.changeLanguage(lang);
+    const [close, source, copy, copied, edit, save, noTitle] = labels;
+    render(<ModalMarkdown {...props} title="" onEdit={vi.fn()} onSave={vi.fn()} />);
+
+    expect(screen.getByTestId('modal-header-title').textContent).toBe(noTitle);
+    expect(screen.getByText(close)).toBeDefined();
+    expect(screen.getByTestId('modal-source-button').textContent).toBe(source);
+    expect(screen.getByTestId('modal-copy-button').textContent).toBe(copy);
+    expect(screen.getByTestId('modal-edit-button').textContent).toBe(edit);
+    expect(screen.getByTestId('modal-save-button').textContent).toBe(save);
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('modal-copy-button'));
+    });
+    expect(screen.getByTestId('modal-copy-button').textContent).toBe(copied);
   });
 });

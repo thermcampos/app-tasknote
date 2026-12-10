@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Badge from 'react-bootstrap/Badge';
 import Modal from 'react-bootstrap/Modal';
+import { useTranslation } from 'react-i18next';
 import MarkdownViewer from '../MarkdownViewer';
 import './style.css';
 
@@ -24,9 +25,12 @@ type Props = {
  * @param {string} props.markdownText The Markdown text to be rendered.
  * @param {Function} props.onHide The function to be called when closing the modal.
  * @param {Function} [props.onEdit] When set, shows an Edit button that calls it.
+ * @param {Function} [props.onSave] When set, shows a Save button that calls it.
+ * @param {string} [props.saveButtonLabel] Overrides the localized Save button label.
  * @returns {React.ReactNode} the Markdown component rendered.
  */
 const ModalMarkdown: React.FC<Props> = (props: Props): React.ReactNode => {
+  const { t } = useTranslation();
   const [showSource, setShowSource] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
 
@@ -62,7 +66,7 @@ const ModalMarkdown: React.FC<Props> = (props: Props): React.ReactNode => {
               id="markdown-modal-content"
               data-testid="modal-header-title"
             >
-              {props.title === '' ? 'No title' : props.title}
+              {props.title === '' ? t('markdown_modal_no_title') : props.title}
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
@@ -92,7 +96,7 @@ const ModalMarkdown: React.FC<Props> = (props: Props): React.ReactNode => {
               onClick={handleHide}
               className="home-new-item-secondary task-note-btn"
             >
-              Close
+              {t('markdown_modal_close')}
             </button>
             <button
               type="button"
@@ -100,7 +104,7 @@ const ModalMarkdown: React.FC<Props> = (props: Props): React.ReactNode => {
               data-testid="modal-source-button"
               className={`${showSource ? 'home-new-item' : 'home-new-item-secondary'} task-note-btn`}
             >
-              Source
+              {t('markdown_modal_source')}
             </button>
             <button
               type="button"
@@ -108,7 +112,7 @@ const ModalMarkdown: React.FC<Props> = (props: Props): React.ReactNode => {
               data-testid="modal-copy-button"
               className="home-new-item-secondary task-note-btn"
             >
-              {copied ? 'Copied!' : 'Copy'}
+              {copied ? t('markdown_modal_copied') : t('markdown_modal_copy')}
             </button>
             {props.onEdit && (
               <button
@@ -117,7 +121,7 @@ const ModalMarkdown: React.FC<Props> = (props: Props): React.ReactNode => {
                 data-testid="modal-edit-button"
                 className="home-new-item-secondary task-note-btn"
               >
-                Edit
+                {t('markdown_modal_edit')}
               </button>
             )}
             {props.onSave && (
@@ -130,7 +134,7 @@ const ModalMarkdown: React.FC<Props> = (props: Props): React.ReactNode => {
                 data-testid="modal-save-button"
                 className="home-new-item task-note-btn"
               >
-                {props.saveButtonLabel ?? 'Save note'}
+                {props.saveButtonLabel ?? t('markdown_modal_save')}
               </button>
             )}
           </Modal.Footer>
