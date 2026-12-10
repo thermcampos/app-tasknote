@@ -60,6 +60,8 @@ function Home(): React.ReactNode {
   const [tags, setTags] = useState<string[]>([]);
   const [name, setName] = useState<string>(user?.name ? user?.name : 'User');
   const [showMarkdownView, setShowMarkdownView] = useState<boolean>(false);
+  // Id of the open note when it can be edited (archived notes cannot).
+  const [editableNoteId, setEditableNoteId] = useState<number | null>(null);
   const [modalTitle, setModalTitle] = useState<string>('');
   const [modalContent, setModalContent] = useState<string>('');
   const [tasks, setTasks] = useState<TaskResponse[]>([]);
@@ -417,6 +419,7 @@ function Home(): React.ReactNode {
 
   const handleCloseModal = () => {
     setShowMarkdownView(false);
+    setEditableNoteId(null);
     localStorage.removeItem(OPEN_NOTE_ID_KEY);
   };
 
@@ -492,6 +495,7 @@ function Home(): React.ReactNode {
       if (foundNote) {
         setModalTitle(foundNote.title);
         setModalContent(foundNote.description);
+        setEditableNoteId(foundNote.id);
         setShowMarkdownView(true);
       }
       else {
@@ -791,6 +795,7 @@ function Home(): React.ReactNode {
                     e.stopPropagation();
                     setModalTitle(note.title);
                     setModalContent(note.description);
+                    setEditableNoteId(note.id);
                     setShowMarkdownView(true);
                     localStorage.setItem(OPEN_NOTE_ID_KEY, note.id.toString());
                   }}
@@ -928,6 +933,7 @@ function Home(): React.ReactNode {
                       e.stopPropagation();
                       setModalTitle(note.title);
                       setModalContent(note.description);
+                      setEditableNoteId(null);
                       setShowMarkdownView(true);
                       localStorage.setItem(
                         OPEN_NOTE_ID_KEY,
@@ -947,6 +953,12 @@ function Home(): React.ReactNode {
         onHide={handleCloseModal}
         title={modalTitle}
         markdownText={modalContent}
+        onEdit={editableNoteId === null
+          ? undefined
+          : () => {
+              localStorage.removeItem(OPEN_NOTE_ID_KEY);
+              navigate(`/notes/edit/${editableNoteId}`);
+            }}
       />
 
       <Modal
