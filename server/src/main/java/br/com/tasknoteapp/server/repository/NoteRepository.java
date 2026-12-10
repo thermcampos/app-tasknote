@@ -154,6 +154,30 @@ public class NoteRepository {
   }
 
   /**
+   * Find the most recently updated, non-archived notes of a user.
+   *
+   * @param userId the User ID to find the notes.
+   * @param limit the maximum number of notes to return.
+   * @return List of Notes ordered from the most to the least recently updated.
+   */
+  public List<Note> findRecentByUserId(Long userId, int limit) {
+    String sql =
+        """
+        SELECT id, user_id, description, title, last_update, shared, share_token, archived
+        FROM tasknote.notes
+        WHERE user_id = :userId AND archived = false
+        ORDER BY last_update DESC NULLS LAST, id DESC
+        LIMIT :limit
+        """;
+
+    MapSqlParameterSource params = new MapSqlParameterSource()
+        .addValue("userId", userId)
+        .addValue("limit", limit);
+
+    return jdbcTemplate.query(sql, params, new NoteRowMapper());
+  }
+
+  /**
    * Find a note by the share token.
    * 
    * @param shareToken the token created when sharing the note.

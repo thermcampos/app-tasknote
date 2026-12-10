@@ -87,6 +87,31 @@ class NoteServiceTest {
   }
 
   @Test
+  void getRecentNotes_clampsLimitToMaximum() {
+    when(authUtil.getCurrentUserEmail()).thenReturn(Optional.of(user.getEmail()));
+    when(authService.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+    when(noteRepository.findRecentByUserId(user.getId(), NoteService.MAX_RECENT_NOTES))
+        .thenReturn(List.of(note));
+
+    List<NoteResponse> notes = noteService.getRecentNotes(1000);
+
+    assertEquals(1, notes.size());
+    verify(noteRepository, times(1)).findRecentByUserId(user.getId(), NoteService.MAX_RECENT_NOTES);
+  }
+
+  @Test
+  void getRecentNotes_clampsLimitToMinimum() {
+    when(authUtil.getCurrentUserEmail()).thenReturn(Optional.of(user.getEmail()));
+    when(authService.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+    when(noteRepository.findRecentByUserId(user.getId(), 1)).thenReturn(List.of());
+
+    List<NoteResponse> notes = noteService.getRecentNotes(0);
+
+    assertEquals(0, notes.size());
+    verify(noteRepository, times(1)).findRecentByUserId(user.getId(), 1);
+  }
+
+  @Test
   void getNoteById() {
     when(authUtil.getCurrentUserEmail()).thenReturn(Optional.of(user.getEmail()));
     when(authService.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
