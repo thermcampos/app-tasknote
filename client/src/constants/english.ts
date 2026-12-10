@@ -115,6 +115,13 @@ const enTranslations = {
   delete_modal_body: 'Are you sure you want to delete this item? This action cannot be undone.',
   delete_modal_cancel: 'Cancel',
   delete_modal_confirm: 'Delete',
+  markdown_modal_close: 'Close',
+  markdown_modal_source: 'Source',
+  markdown_modal_copy: 'Copy',
+  markdown_modal_copied: 'Copied!',
+  markdown_modal_edit: 'Edit',
+  markdown_modal_save: 'Save note',
+  markdown_modal_no_title: 'No title',
 
   note_form_title: 'Add note',
   note_form_untitled: 'Untitled note',

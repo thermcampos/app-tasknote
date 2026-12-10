@@ -115,6 +115,13 @@ const esTranslations = {
   delete_modal_body: '¿Estás seguro de que deseas eliminar este elemento? Esta acción no se puede deshacer.',
   delete_modal_cancel: 'Cancelar',
   delete_modal_confirm: 'Eliminar',
+  markdown_modal_close: 'Cerrar',
+  markdown_modal_source: 'Fuente',
+  markdown_modal_copy: 'Copiar',
+  markdown_modal_copied: '¡Copiado!',
+  markdown_modal_edit: 'Editar',
+  markdown_modal_save: 'Guardar nota',
+  markdown_modal_no_title: 'Sin título',
 
   note_form_title: 'Añadir nota',
   note_form_untitled: 'Nota sin título',

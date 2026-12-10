@@ -115,6 +115,13 @@ const ptBrTranslations = {
   delete_modal_body: 'Tem certeza de que deseja excluir este item? Esta ação não pode ser desfeita.',
   delete_modal_cancel: 'Cancelar',
   delete_modal_confirm: 'Excluir',
+  markdown_modal_close: 'Fechar',
+  markdown_modal_source: 'Código',
+  markdown_modal_copy: 'Copiar',
+  markdown_modal_copied: 'Copiado!',
+  markdown_modal_edit: 'Alterar',
+  markdown_modal_save: 'Salvar nota',
+  markdown_modal_no_title: 'Sem título',
 
   note_form_title: 'Adicionar nota',
   note_form_untitled: 'Nota sem título',
