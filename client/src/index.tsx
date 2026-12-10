@@ -4,6 +4,7 @@ import App from './App';
 import AuthProvider from './context/AuthProvider';
 import FilterProvider from './context/FilterProvider';
 import SidebarProvider from './context/SidebarProvider';
+import RecentNotesProvider from './context/RecentNotesProvider';
 import './i18n';
 
 window.global ||= window;
@@ -17,7 +18,9 @@ root.render(
     <AuthProvider>
       <FilterProvider>
         <SidebarProvider>
-          <App />
+          <RecentNotesProvider>
+            <App />
+          </RecentNotesProvider>
         </SidebarProvider>
       </FilterProvider>
     </AuthProvider>

@@ -167,3 +167,31 @@ a.active {
   border-radius: 0;
   text-decoration: none;
 }
+
+/* Recent notes list (rendered only while the sidebar is expanded) */
+.sidebar-recent-notes {
+  margin-top: 0.5rem;
+
+  .sidebar-recent-notes-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--bs-secondary-color);
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-recent-note {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--bs-body-color);
+
+    &:hover {
+      background-color: var(--bs-tertiary-bg);
+    }
+  }
+}

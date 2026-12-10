@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Card,
@@ -15,6 +15,7 @@ import { translateServerResponse } from '../../utils/TranslatorUtils';
 import { parseNoteDocument } from '../../utils/noteDocumentParser';
 import AlertError from '../../components/AlertError';
 import ContentHeader from '../../components/ContentHeader';
+import RecentNotesContext from '../../context/RecentNotesContext';
 import NoteForm from '../../components/NoteForm';
 import { MarkdownEditorHandle } from '../../components/MarkdownEditor';
 
@@ -53,6 +54,7 @@ function NoteAdd(): React.ReactNode {
   const { i18n, t } = useTranslation();
   const params = useParams();
   const navigate = useNavigate();
+  const { refreshRecentNotes } = useContext(RecentNotesContext);
   const bodyEditorRef = useRef<MarkdownEditorHandle>(null);
   const tagContainerRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -100,6 +102,7 @@ function NoteAdd(): React.ReactNode {
   const addNote = async (payload: NoteResponse): Promise<boolean> => {
     try {
       await api.postJSON(ApiConfig.notesUrl, payload);
+      void refreshRecentNotes();
       return true;
     }
     catch (e) {
@@ -117,6 +120,7 @@ function NoteAdd(): React.ReactNode {
   const submitEditNote = async (payload: NoteResponse): Promise<boolean> => {
     try {
       await api.patchJSON(`${ApiConfig.notesUrl}/${payload.id}`, payload);
+      void refreshRecentNotes();
       return true;
     }
     catch (e) {

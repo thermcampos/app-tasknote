@@ -21,10 +21,11 @@ import { handleDefaultLang } from '../../lang-service/LangHandler';
 import { translateServerResponse, translateTaskResponse } from '../../utils/TranslatorUtils';
 import AuthContext from '../../context/AuthContext';
 import FilterContext from '../../context/FilterContext';
+import RecentNotesContext from '../../context/RecentNotesContext';
 import ContentHeader from '../../components/ContentHeader';
 import AlertError from '../../components/AlertError';
 import { CheckSquare, JournalText, ThreeDotsVertical } from 'react-bootstrap-icons';
-import { NavLink, useLocation, useNavigate } from 'react-router';
+import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router';
 import ModalMarkdown from '../../components/ModalMarkdown';
 import TaskTitle from '../../components/TaskTitle';
 import TaskTimeLeft from '../../components/TaskTimeLeft';
@@ -38,6 +39,7 @@ import {
 } from '../../utils/HomeCache';
 
 const OPEN_NOTE_ID_KEY = 'OPEN_NOTE_ID';
+const OPEN_NOTE_PARAM = 'note';
 const SEARCH_DEBOUNCE_MS = 300;
 
 /**
@@ -50,7 +52,9 @@ const SEARCH_DEBOUNCE_MS = 300;
 function Home(): React.ReactNode {
   const { user } = useContext(AuthContext);
   const { filterText, selectedOption, setFilterText, setSelectedOption } = useContext(FilterContext);
+  const { refreshRecentNotes } = useContext(RecentNotesContext);
   const { i18n, t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
   const [refreshAfterSave] = useState(
@@ -146,6 +150,7 @@ function Home(): React.ReactNode {
     try {
       await api.deleteNoContent(`${ApiConfig.notesUrl}/${noteIdParam}`);
       await loadItems(filterText, selectedOption);
+      void refreshRecentNotes();
       await loadTags(true);
     }
     catch (e) {
@@ -212,6 +217,7 @@ function Home(): React.ReactNode {
     try {
       await api.putJSON(`${ApiConfig.notesUrl}/${noteId}/archive`, {});
       await loadItems(filterText, selectedOption);
+      void refreshRecentNotes();
     }
     catch (e) {
       handleError(e);
@@ -227,6 +233,7 @@ function Home(): React.ReactNode {
     try {
       await api.putJSON(`${ApiConfig.notesUrl}/${noteId}/restore`, {});
       await loadItems(filterText, selectedOption);
+      void refreshRecentNotes();
     }
     catch (e) {
       handleError(e);
@@ -247,6 +254,7 @@ function Home(): React.ReactNode {
       const action = note.shared ? 'unshare' : 'share';
       await api.putJSON(`${ApiConfig.notesUrl}/${note.id}/${action}`, {});
       await loadItems(filterText, selectedOption);
+      void refreshRecentNotes();
     }
     catch (e) {
       handleError(e);
@@ -503,6 +511,39 @@ function Home(): React.ReactNode {
       }
     }
   }, [notes]);
+
+  // Opens a note requested by the sidebar (?note=<id>). It is fetched by id because the Home list
+  // is windowed and filtered, and may not have loaded yet.
+  const requestedNoteId = searchParams.get(OPEN_NOTE_PARAM);
+  useEffect(() => {
+    if (!requestedNoteId) {
+      return;
+    }
+
+    const openRequestedNote = async (): Promise<void> => {
+      try {
+        const noteId = Number(requestedNoteId);
+        const note: NoteResponse = await api.getJSON(`${ApiConfig.notesUrl}/${noteId}`);
+        setModalTitle(note.title);
+        setModalContent(note.description);
+        setEditableNoteId(note.archived ? null : note.id);
+        setShowMarkdownView(true);
+        localStorage.setItem(OPEN_NOTE_ID_KEY, note.id.toString());
+      }
+      catch (e) {
+        handleError(e);
+      }
+      finally {
+        setSearchParams(prev => {
+          const next = new URLSearchParams(prev);
+          next.delete(OPEN_NOTE_PARAM);
+          return next;
+        }, { replace: true });
+      }
+    };
+
+    void openRequestedNote();
+  }, [requestedNoteId]);
 
   return (
     <Container fluid>

@@ -219,6 +219,7 @@ const ruTranslations = {
 
   footer_my_account: 'Мой аккаунт ',
   sidebar_last_seen: 'Последний вход {{time}}',
+  sidebar_recent_notes: 'Недавние заметки',
 
   logout: 'Выйти'
 };
