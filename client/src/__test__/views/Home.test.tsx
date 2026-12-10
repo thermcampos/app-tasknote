@@ -40,9 +40,11 @@ vi.mock('../../utils/TranslatorUtils', () => ({
   translateTaskResponse: (tasks: any[]) => tasks
 }));
 
+const mockNavigate = vi.hoisted(() => vi.fn());
+
 vi.mock('react-router', () => ({
   useLocation: () => ({ state: null, pathname: '/home' }),
-  useNavigate: () => vi.fn(),
+  useNavigate: () => mockNavigate,
   NavLink: ({ to, children }: { to: string, children: React.ReactNode }) => (
     <a href={to} data-testid={`navlink-${to}`}>{children}</a>
   )
@@ -71,6 +73,9 @@ vi.mock('../../components/ModalMarkdown', () => ({
           <div data-testid="modal-title">{props.title}</div>
           <div data-testid="modal-content">{props.markdownText}</div>
           <button data-testid="modal-close" onClick={props.onHide}>Close</button>
+          {props.onEdit && (
+            <button data-testid="modal-edit" onClick={props.onEdit}>Edit</button>
+          )}
         </div>
       ) : (
         ''
@@ -647,6 +652,28 @@ describe('Home Component', () => {
     expect(localStorage.getItem('OPEN_NOTE_ID')).toBe('1');
     expect(screen.getByTestId('modal-title').textContent).toBe('Note 1');
     expect(screen.getByTestId('modal-content').textContent).toBe('Line 1\nLine 2\nLine 3');
+  });
+
+  test('shows Edit in the note modal and navigates to the edit route', async () => {
+    mockNavigate.mockClear();
+    await act(async () => {
+      renderHome();
+    });
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId('open-it').length).toBe(2);
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getAllByTestId('open-it')[1]);
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('modal-edit'));
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith('/notes/edit/1');
+    expect(localStorage.getItem('OPEN_NOTE_ID')).toBeNull();
   });
 
   test('restores open note modal from localStorage on reload', async () => {

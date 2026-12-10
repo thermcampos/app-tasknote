@@ -59,6 +59,20 @@ describe('ModalMarkdown Component', () => {
     expect(screen.getByTestId('modal-header-title').innerHTML).toBe('No title');
   });
 
+  it('should not show the Edit button without onEdit', () => {
+    render(<ModalMarkdown {...props} />);
+
+    expect(screen.queryByTestId('modal-edit-button')).toBeNull();
+  });
+
+  it('should call onEdit when the Edit button is clicked', () => {
+    const onEdit = vi.fn();
+    render(<ModalMarkdown {...props} onEdit={onEdit} />);
+
+    fireEvent.click(screen.getByTestId('modal-edit-button'));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+  });
+
   it('should show Source and Copy buttons', () => {
     render(<ModalMarkdown {...props} />);
 

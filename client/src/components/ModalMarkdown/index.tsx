@@ -9,6 +9,7 @@ type Props = {
   title: string;
   markdownText: string;
   onHide: () => void;
+  onEdit?: () => void;
   onSave?: () => Promise<boolean>;
   saveButtonLabel?: string;
   tags?: string[];
@@ -22,6 +23,7 @@ type Props = {
  * @param {string} props.title The modal title to be displayed.
  * @param {string} props.markdownText The Markdown text to be rendered.
  * @param {Function} props.onHide The function to be called when closing the modal.
+ * @param {Function} [props.onEdit] When set, shows an Edit button that calls it.
  * @returns {React.ReactNode} the Markdown component rendered.
  */
 const ModalMarkdown: React.FC<Props> = (props: Props): React.ReactNode => {
@@ -108,6 +110,16 @@ const ModalMarkdown: React.FC<Props> = (props: Props): React.ReactNode => {
             >
               {copied ? 'Copied!' : 'Copy'}
             </button>
+            {props.onEdit && (
+              <button
+                type="button"
+                onClick={props.onEdit}
+                data-testid="modal-edit-button"
+                className="home-new-item-secondary task-note-btn"
+              >
+                Edit
+              </button>
+            )}
             {props.onSave && (
               <button
                 type="button"

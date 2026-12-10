@@ -158,6 +158,14 @@ describe('Markdown read views', () => {
       });
       cy.get('[data-testid="modal-copy-button"]').should('have.text', 'Copied!');
     });
+
+    it('opens the note editor from the Edit button', () => {
+      cy.intercept('GET', /\/rest\/notes\/\d+/, { statusCode: 200, body: richNote });
+
+      cy.get('[data-testid="modal-edit-button"]').should('have.text', 'Edit').click();
+
+      cy.location('pathname').should('eq', '/notes/edit/1');
+    });
   });
 
   describe('Public SharedNote page', () => {
