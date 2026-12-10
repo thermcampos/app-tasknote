@@ -3,6 +3,7 @@ import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/react';
 import { Editor, defaultValueCtx, editorViewCtx, rootCtx } from '@milkdown/kit/core';
 import { commonmark } from '@milkdown/kit/preset/commonmark';
 import { gfm } from '@milkdown/kit/preset/gfm';
+import { clipboard } from '@milkdown/kit/plugin/clipboard';
 import { history } from '@milkdown/kit/plugin/history';
 import { listener, listenerCtx } from '@milkdown/kit/plugin/listener';
 import { headingBackspaceKeymap } from './headingBackspace';
@@ -39,6 +40,7 @@ const MarkdownEditorInner = forwardRef<MarkdownEditorHandle, MarkdownEditorProps
         .use(gfm)
         .use(listener)
         .use(history)
+        .use(clipboard)
         .use(insertLinkInputRule)
         .use(headingBackspaceKeymap)
         .use(taskListItemView)

@@ -81,6 +81,41 @@ describe('MarkdownEditor', () => {
     });
   });
 
+  it('should parse pasted plain-text markdown instead of keeping it literal', async () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <MarkdownEditor defaultValue="" placeholder="Write something..." onChange={onChange} />
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector('.ProseMirror')).not.toBeNull();
+    });
+
+    const editor = container.querySelector('.ProseMirror') as HTMLElement;
+    editor.focus();
+
+    const text = '# Pasted title\n\n- one\n- two\n\nSome **bold** text';
+    const data = {
+      getData: (type: string) => (type === 'text/plain' ? text : ''),
+      types: ['text/plain'],
+      files: [],
+      items: []
+    };
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', { value: data });
+    editor.dispatchEvent(event);
+
+    await waitFor(() => {
+      expect(container.querySelector('h1')?.textContent).toBe('Pasted title');
+    });
+    expect(container.querySelectorAll('li').length).toBe(2);
+    expect(container.querySelector('strong')?.textContent).toBe('bold');
+    await waitFor(() => {
+      expect(onChange).toHaveBeenLastCalledWith(expect.stringContaining('# Pasted title'));
+    });
+    expect(onChange).not.toHaveBeenCalledWith(expect.stringContaining('\\#'));
+  });
+
   it('should mark the editor as empty when there is no content', async () => {
     const { getByTestId } = render(
       <MarkdownEditor defaultValue="" placeholder="Write something..." onChange={vi.fn()} />
