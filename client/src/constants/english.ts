@@ -219,6 +219,7 @@ const enTranslations = {
 
   footer_my_account: 'My Account ',
   sidebar_last_seen: 'Last seen {{time}}',
+  sidebar_recent_notes: 'Recent notes',
 
   logout: 'Logout'
 };

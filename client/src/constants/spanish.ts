@@ -219,6 +219,7 @@ const esTranslations = {
 
   footer_my_account: 'Mi Cuenta ',
   sidebar_last_seen: 'Último acceso {{time}}',
+  sidebar_recent_notes: 'Notas recientes',
 
   logout: 'Cerrar sesión'
 };

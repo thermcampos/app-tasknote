@@ -42,9 +42,13 @@ vi.mock('../../utils/TranslatorUtils', () => ({
 
 const mockNavigate = vi.hoisted(() => vi.fn());
 
+const searchParamsState = vi.hoisted(() => ({ value: '' }));
+const mockSetSearchParams = vi.hoisted(() => vi.fn());
+
 vi.mock('react-router', () => ({
   useLocation: () => ({ state: null, pathname: '/home' }),
   useNavigate: () => mockNavigate,
+  useSearchParams: () => [new URLSearchParams(searchParamsState.value), mockSetSearchParams],
   NavLink: ({ to, children }: { to: string, children: React.ReactNode }) => (
     <a href={to} data-testid={`navlink-${to}`}>{children}</a>
   )
@@ -729,6 +733,77 @@ describe('Home Component', () => {
 
     expect(localStorage.getItem('OPEN_NOTE_ID')).toBeNull();
   });
+  describe('opening a note requested by the sidebar (?note=<id>)', () => {
+    afterEach(() => {
+      searchParamsState.value = '';
+      mockSetSearchParams.mockClear();
+    });
+
+    test('opens the requested note, remembers it and clears the query param', async () => {
+      searchParamsState.value = 'note=2';
+      const homeImplementation = vi.mocked(api.getJSON).getMockImplementation()!;
+      vi.mocked(api.getJSON).mockImplementation(async (url: string) => {
+        if (url.endsWith('/rest/notes/2')) {
+          return mockNotes[1];
+        }
+        return homeImplementation(url);
+      });
+
+      await act(async () => {
+        renderHome();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('modal-title').textContent).toBe('Note 2');
+      });
+      expect(localStorage.getItem('OPEN_NOTE_ID')).toBe('2');
+      expect(mockSetSearchParams).toHaveBeenCalled();
+      const update = mockSetSearchParams.mock.calls[0][0] as (p: URLSearchParams) => URLSearchParams;
+      expect(update(new URLSearchParams('note=2&x=1')).toString()).toBe('x=1');
+    });
+
+    test('fetches a note outside the Home list by id and opens it', async () => {
+      searchParamsState.value = 'note=999';
+      const homeImplementation = vi.mocked(api.getJSON).getMockImplementation()!;
+      vi.mocked(api.getJSON).mockImplementation(async (url: string) => {
+        if (url.endsWith('/rest/notes/999')) {
+          return { ...mockNotes[0], id: 999, title: 'Old note', description: 'Old body' };
+        }
+        return homeImplementation(url);
+      });
+
+      await act(async () => {
+        renderHome();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('modal-title').textContent).toBe('Old note');
+      });
+      expect(screen.getByTestId('modal-content').textContent).toBe('Old body');
+      expect(screen.getByTestId('modal-edit')).toBeDefined();
+    });
+
+    test('opens an archived note read-only, without the edit button', async () => {
+      searchParamsState.value = 'note=998';
+      const homeImplementation = vi.mocked(api.getJSON).getMockImplementation()!;
+      vi.mocked(api.getJSON).mockImplementation(async (url: string) => {
+        if (url.endsWith('/rest/notes/998')) {
+          return { ...mockNotes[0], id: 998, title: 'Archived', archived: true };
+        }
+        return homeImplementation(url);
+      });
+
+      await act(async () => {
+        renderHome();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('modal-title').textContent).toBe('Archived');
+      });
+      expect(screen.queryByTestId('modal-edit')).toBeNull();
+    });
+  });
+
   test('debounces search text into a single backend query', async () => {
     await act(async () => {
       renderHome();
