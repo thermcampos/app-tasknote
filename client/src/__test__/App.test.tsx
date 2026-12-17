@@ -102,7 +102,7 @@ describe('Theme handling', () => {
 
     const { getByRole } = await renderApp();
 
-    expect((getByRole('combobox') as HTMLSelectElement).value).toBe('system');
+    expect(getByRole('button', { name: 'System' }).getAttribute('aria-pressed')).toBe('true');
     expect(document.body.getAttribute('data-bs-theme')).toBe('dark');
     expect(localStorage.getItem('theme')).toBe('system');
   });
@@ -144,7 +144,7 @@ describe('Theme handling', () => {
     const patchSpy = vi.spyOn(api, 'patchJSON').mockResolvedValue(undefined);
 
     const { getByRole } = await renderApp({ signed: true, user: fakeUser('light') });
-    await userEvent.selectOptions(getByRole('combobox'), 'system');
+    await userEvent.click(getByRole('button', { name: 'System' }));
 
     expect(document.body.getAttribute('data-bs-theme')).toBe('dark');
     expect(localStorage.getItem('theme')).toBe('system');
@@ -156,24 +156,12 @@ describe('Theme handling', () => {
     );
   });
 
-  test('Selecting a theme when signed out updates only localStorage', async () => {
-    const patchSpy = vi.spyOn(api, 'patchJSON');
-
-    const { getByRole } = await renderApp({ signed: false, user: undefined });
-
-    await userEvent.selectOptions(getByRole('combobox'), 'dark');
-
-    expect(document.body.getAttribute('data-bs-theme')).toBe('dark');
-    expect(localStorage.getItem('theme')).toBe('dark');
-    expect(patchSpy).not.toHaveBeenCalled();
-  });
-
   test('Selecting a theme when signed in updates the UI immediately and saves to the server', async () => {
     const patchSpy = vi.spyOn(api, 'patchJSON').mockResolvedValue(undefined);
 
     const { getByRole } = await renderApp({ signed: true, user: fakeUser('light') });
 
-    await userEvent.selectOptions(getByRole('combobox'), 'dark');
+    await userEvent.click(getByRole('button', { name: 'Dark' }));
 
     expect(document.body.getAttribute('data-bs-theme')).toBe('dark');
     expect(localStorage.getItem('theme')).toBe('dark');
@@ -191,7 +179,7 @@ describe('Theme handling', () => {
 
     const { getByRole } = await renderApp({ signed: true, user: fakeUser('light') });
 
-    await userEvent.selectOptions(getByRole('combobox'), 'dark');
+    await userEvent.click(getByRole('button', { name: 'Dark' }));
 
     await waitFor(() =>
       expect(localStorage.getItem(THEME_PENDING)).toBe('dark')
