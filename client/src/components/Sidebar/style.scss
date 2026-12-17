@@ -103,13 +103,29 @@
   color: var(--bs-body-color);
 }
 
+.sidebar-theme-switch {
+  margin-top: 1.25rem;
+  /* Same box as the dashed line below, so the switch is centered over it */
+  margin-left: 1rem;
+  width: 220px;
+  display: flex;
+  justify-content: center;
+
+  &.collapsed {
+    margin-left: 0;
+    width: auto;
+  }
+}
+
 .header-spacer {
-  margin-top: 1.8rem;
+  margin-top: 1rem;
   margin-left: 1rem;
   border-bottom: 0.5px dashed var(--bs-header-sidebar-color);
   width: 220px;
 }
 .sidebar-header img {
+  width: 80px;
+  height: 80px;
   margin-right: 1rem;
   border-radius: 50%;
   object-fit: cover;

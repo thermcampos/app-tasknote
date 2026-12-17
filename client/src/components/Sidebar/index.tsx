@@ -6,6 +6,7 @@ import AuthContext from '../../context/AuthContext';
 import SidebarContext from '../../context/SidebarContext';
 import RecentNotesContext from '../../context/RecentNotesContext';
 import NavButton from '../NavButton';
+import ThemeSwitch from '../ThemeSwitch';
 import { env } from '../../env';
 import { releaseInfo } from '../../utils/ReleaseVersion';
 import './style.scss';
@@ -93,6 +94,10 @@ function Sidebar(props: React.PropsWithChildren<Props>): React.ReactNode {
         <div className="sidebar-header plus-jakarta-sans-bold">
           <img src={`https://gravatar.com/avatar/${user?.gravatarImageUrl}.jpg`} alt="User icon" />
           {!isCollapsed && <span className="header-username">{user?.name ? user?.name : 'User'}</span>}
+        </div>
+
+        <div className={`sidebar-theme-switch ${isCollapsed ? 'collapsed' : ''}`}>
+          <ThemeSwitch compact={isCollapsed} />
         </div>
 
         <div className="header-spacer"></div>

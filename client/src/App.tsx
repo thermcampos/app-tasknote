@@ -19,10 +19,9 @@ import CompleteResetPassword from './views/CompleteResetPassword';
 import SharedNote from './views/SharedNote';
 import api from './api-service/api';
 import ApiConfig from './api-service/apiConfig';
-import { useTranslation } from 'react-i18next';
+import ThemeContext from './context/ThemeContext';
 import {
   resolveTheme,
-  THEME_CHOICES,
   ThemeChoice,
   toThemeChoice,
   watchSystemTheme
@@ -109,7 +108,6 @@ const signedRouter: RouteObject[] = [
  */
 function App(): React.ReactNode {
   const { signed, loading, user } = useContext(AuthContext);
-  const { t } = useTranslation();
   const [theme, setTheme] = useState<ThemeChoice>(() => {
     return toThemeChoice(localStorage.getItem('theme'));
   });
@@ -163,32 +161,19 @@ function App(): React.ReactNode {
     setTheme(toThemeChoice(user.theme));
   }, [user]);
 
-  const changeTheme = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const newTheme = toThemeChoice(event.target.value);
+  const changeTheme = (newTheme: ThemeChoice) => {
     setTheme(newTheme);
     if (signed) {
       patchTheme(newTheme);
     }
   };
 
-  return (
-    <>
-      <select
-        className="form-select form-select-sm w-auto"
-        aria-label={t('theme_label')}
-        value={theme}
-        onChange={changeTheme}
-      >
-        {THEME_CHOICES.map((choice) => (
-          <option key={choice} value={choice}>
-            {t(`theme_${choice}`)}
-          </option>
-        ))}
-      </select>
+  const themeValue = useMemo(() => ({ theme, changeTheme }), [theme, signed]);
 
-      {/* Your routes or content here */}
+  return (
+    <ThemeContext.Provider value={themeValue}>
       {!loading && <RouterProvider router={browserRouter} />}
-    </>
+    </ThemeContext.Provider>
   );
 }
 
