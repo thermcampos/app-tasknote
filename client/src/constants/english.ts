@@ -155,7 +155,7 @@ const enTranslations = {
   about_app_features_one: 'Quickly add and manage tasks and notes',
   about_app_features_two: 'Search and filter notes for easy access',
   about_app_features_three: 'Intuitive and clean user interface',
-  about_app_features_four: 'Dark and light theme support with responsive design',
+  about_app_features_four: 'Dark, light and system theme support with responsive design',
   about_app_features_five: 'URL attachments for tasks and notes',
   about_app_features_six: 'Tagging system with multiple tags per item',
   about_app_features_seven: 'Public note sharing via public links',
@@ -220,6 +220,11 @@ const enTranslations = {
   footer_my_account: 'My Account ',
   sidebar_last_seen: 'Last seen {{time}}',
   sidebar_recent_notes: 'Recent notes',
+
+  theme_label: 'Theme',
+  theme_system: 'System',
+  theme_light: 'Light',
+  theme_dark: 'Dark',
 
   logout: 'Logout'
 };

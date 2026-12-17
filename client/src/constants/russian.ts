@@ -155,7 +155,7 @@ const ruTranslations = {
   about_app_features_one: 'Быстро добавляйте и управляйте задачами и заметками',
   about_app_features_two: 'Поиск и фильтрация заметок для легкого доступа',
   about_app_features_three: 'Интуитивно понятный пользовательский интерфейс',
-  about_app_features_four: 'Поддержка тёмной и светлой темы с адаптивным дизайном',
+  about_app_features_four: 'Поддержка тёмной, светлой и системной темы с адаптивным дизайном',
   about_app_features_five: 'URL-вложения для задач и заметок',
   about_app_features_six: 'Система тегов с несколькими тегами на элемент',
   about_app_features_seven: 'Публичный доступ к заметкам через публичные ссылки',
@@ -220,6 +220,11 @@ const ruTranslations = {
   footer_my_account: 'Мой аккаунт ',
   sidebar_last_seen: 'Последний вход {{time}}',
   sidebar_recent_notes: 'Недавние заметки',
+
+  theme_label: 'Тема',
+  theme_system: 'Системная',
+  theme_light: 'Светлая',
+  theme_dark: 'Тёмная',
 
   logout: 'Выйти'
 };

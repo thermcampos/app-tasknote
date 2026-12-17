@@ -36,7 +36,7 @@ The project was born from a month-long technical challenge and has since grown t
 - **Smart Search**: Full-text search across tasks and notes with real-time filtering
 - **User Authentication**: Secure JWT-based authentication with automatic token refresh
 - **Internationalization**: Multi-language support (English, Portuguese, Spanish, Russian)
-- **Responsive Design**: Mobile-first approach with Bootstrap 5 and dark/light theme support
+- **Responsive Design**: Mobile-first approach with Bootstrap 5 and dark/light/system theme support
 - **Data Visualization**: Task completion charts and productivity analytics
 - **File Attachments**: URL attachments for tasks and notes
 - **Tagging System**: `#tag` support for better organization

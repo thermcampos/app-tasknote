@@ -155,7 +155,7 @@ const esTranslations = {
   about_app_features_one: 'Añade y gestiona tareas y notas de manera rápida',
   about_app_features_two: 'Busca y filtra notas fácilmente',
   about_app_features_three: 'Interfaz intuitiva y limpia',
-  about_app_features_four: 'Soporte para tema oscuro y claro con diseño responsivo',
+  about_app_features_four: 'Soporte para tema oscuro, claro y del sistema con diseño responsivo',
   about_app_features_five: 'Adjuntos de URL para tareas y notas',
   about_app_features_six: 'Sistema de etiquetas con múltiples etiquetas por elemento',
   about_app_features_seven: 'Compartir notas públicamente mediante enlaces públicos',
@@ -220,6 +220,11 @@ const esTranslations = {
   footer_my_account: 'Mi Cuenta ',
   sidebar_last_seen: 'Último acceso {{time}}',
   sidebar_recent_notes: 'Notas recientes',
+
+  theme_label: 'Tema',
+  theme_system: 'Sistema',
+  theme_light: 'Claro',
+  theme_dark: 'Oscuro',
 
   logout: 'Cerrar sesión'
 };

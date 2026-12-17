@@ -19,6 +19,14 @@ import CompleteResetPassword from './views/CompleteResetPassword';
 import SharedNote from './views/SharedNote';
 import api from './api-service/api';
 import ApiConfig from './api-service/apiConfig';
+import { useTranslation } from 'react-i18next';
+import {
+  resolveTheme,
+  THEME_CHOICES,
+  ThemeChoice,
+  toThemeChoice,
+  watchSystemTheme
+} from './utils/ThemeUtils';
 import { THEME_PENDING } from './app-constants/app-constants';
 import { UserPatchRequest } from './types/UserPatchRequest';
 import './styles/custom.scss';
@@ -101,8 +109,9 @@ const signedRouter: RouteObject[] = [
  */
 function App(): React.ReactNode {
   const { signed, loading, user } = useContext(AuthContext);
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') ?? 'light';
+  const { t } = useTranslation();
+  const [theme, setTheme] = useState<ThemeChoice>(() => {
+    return toThemeChoice(localStorage.getItem('theme'));
   });
 
   const browserRouter = useMemo(() => {
@@ -131,8 +140,15 @@ function App(): React.ReactNode {
   };
 
   useEffect(() => {
-    document.body.setAttribute('data-bs-theme', theme);
+    const apply = () => {
+      document.body.setAttribute('data-bs-theme', resolveTheme(theme));
+    };
+    apply();
     localStorage.setItem('theme', theme);
+    if (theme !== 'system') {
+      return;
+    }
+    return watchSystemTheme(apply);
   }, [theme]);
 
   useEffect(() => {
@@ -144,11 +160,11 @@ function App(): React.ReactNode {
       patchTheme(pendingTheme);
       return;
     }
-    setTheme(user.theme ?? 'light');
+    setTheme(toThemeChoice(user.theme));
   }, [user]);
 
-  const toggleTheme = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light';
+  const changeTheme = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const newTheme = toThemeChoice(event.target.value);
     setTheme(newTheme);
     if (signed) {
       patchTheme(newTheme);
@@ -157,13 +173,18 @@ function App(): React.ReactNode {
 
   return (
     <>
-      <button
-        type="button"
-        className="btn btn-dark"
-        onClick={toggleTheme}
+      <select
+        className="form-select form-select-sm w-auto"
+        aria-label={t('theme_label')}
+        value={theme}
+        onChange={changeTheme}
       >
-        {theme === 'dark' ? '☀ Light Mode' : '🌙 Dark Mode'}
-      </button>
+        {THEME_CHOICES.map((choice) => (
+          <option key={choice} value={choice}>
+            {t(`theme_${choice}`)}
+          </option>
+        ))}
+      </select>
 
       {/* Your routes or content here */}
       {!loading && <RouterProvider router={browserRouter} />}
