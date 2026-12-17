@@ -357,7 +357,7 @@ public class AuthService {
       shouldUpdate = true;
     }
     if (!Objects.isNull(patchRequest.theme()) && !patchRequest.theme().isBlank()) {
-      String[] validThemes = new String[] {"light", "dark"};
+      String[] validThemes = new String[] {"light", "dark", "system"};
       if (!Arrays.asList(validThemes).contains(patchRequest.theme())) {
         throw new BadThemeException();
       }
