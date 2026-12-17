@@ -59,7 +59,26 @@ const renderApp = async (authValue: Partial<AuthContextData> = {}) => {
   return utils!;
 };
 
+const mockSystemDark = (initial: boolean) => {
+  let matches = initial;
+  const listeners = new Set<() => void>();
+  window.matchMedia = vi.fn().mockImplementation(() => ({
+    get matches() {
+      return matches;
+    },
+    addEventListener: (_: string, l: () => void) => listeners.add(l),
+    removeEventListener: (_: string, l: () => void) => listeners.delete(l)
+  }));
+  return {
+    change: (value: boolean) => {
+      matches = value;
+      listeners.forEach((l) => l());
+    }
+  };
+};
+
 beforeEach(() => {
+  mockSystemDark(false);
   localStorage.clear();
   document.body.removeAttribute('data-bs-theme');
   vi.mocked(api.getJSON).mockResolvedValue([]);
@@ -78,24 +97,83 @@ describe('Theme handling', () => {
     expect(document.body.getAttribute('data-bs-theme')).toBe('dark');
   });
 
-  test('Toggle when signed out updates only localStorage', async () => {
+  test('Defaults to system and follows the browser preference', async () => {
+    mockSystemDark(true);
+
+    const { getByRole } = await renderApp();
+
+    expect((getByRole('combobox') as HTMLSelectElement).value).toBe('system');
+    expect(document.body.getAttribute('data-bs-theme')).toBe('dark');
+    expect(localStorage.getItem('theme')).toBe('system');
+  });
+
+  test('Ignores an invalid theme stored in localStorage', async () => {
+    mockSystemDark(false);
+    localStorage.setItem('theme', 'blue');
+
+    await renderApp();
+
+    expect(document.body.getAttribute('data-bs-theme')).toBe('light');
+    expect(localStorage.getItem('theme')).toBe('system');
+  });
+
+  test('System theme updates live when the browser preference changes', async () => {
+    const media = mockSystemDark(false);
+
+    await renderApp();
+    expect(document.body.getAttribute('data-bs-theme')).toBe('light');
+
+    await act(async () => media.change(true));
+
+    expect(document.body.getAttribute('data-bs-theme')).toBe('dark');
+  });
+
+  test('Explicit theme ignores the browser preference', async () => {
+    const media = mockSystemDark(true);
+    localStorage.setItem('theme', 'light');
+
+    await renderApp();
+    await act(async () => media.change(false));
+    await act(async () => media.change(true));
+
+    expect(document.body.getAttribute('data-bs-theme')).toBe('light');
+  });
+
+  test('Selecting system when signed in saves system to the server', async () => {
+    mockSystemDark(true);
+    const patchSpy = vi.spyOn(api, 'patchJSON').mockResolvedValue(undefined);
+
+    const { getByRole } = await renderApp({ signed: true, user: fakeUser('light') });
+    await userEvent.selectOptions(getByRole('combobox'), 'system');
+
+    expect(document.body.getAttribute('data-bs-theme')).toBe('dark');
+    expect(localStorage.getItem('theme')).toBe('system');
+    await waitFor(() =>
+      expect(patchSpy).toHaveBeenCalledWith(
+        ApiConfig.userUrl,
+        expect.objectContaining({ theme: 'system' })
+      )
+    );
+  });
+
+  test('Selecting a theme when signed out updates only localStorage', async () => {
     const patchSpy = vi.spyOn(api, 'patchJSON');
 
     const { getByRole } = await renderApp({ signed: false, user: undefined });
 
-    await userEvent.click(getByRole('button', { name: /dark mode/i }));
+    await userEvent.selectOptions(getByRole('combobox'), 'dark');
 
     expect(document.body.getAttribute('data-bs-theme')).toBe('dark');
     expect(localStorage.getItem('theme')).toBe('dark');
     expect(patchSpy).not.toHaveBeenCalled();
   });
 
-  test('Toggle when signed in updates the UI immediately and saves to the server', async () => {
+  test('Selecting a theme when signed in updates the UI immediately and saves to the server', async () => {
     const patchSpy = vi.spyOn(api, 'patchJSON').mockResolvedValue(undefined);
 
     const { getByRole } = await renderApp({ signed: true, user: fakeUser('light') });
 
-    await userEvent.click(getByRole('button', { name: /dark mode/i }));
+    await userEvent.selectOptions(getByRole('combobox'), 'dark');
 
     expect(document.body.getAttribute('data-bs-theme')).toBe('dark');
     expect(localStorage.getItem('theme')).toBe('dark');
@@ -113,7 +191,7 @@ describe('Theme handling', () => {
 
     const { getByRole } = await renderApp({ signed: true, user: fakeUser('light') });
 
-    await userEvent.click(getByRole('button', { name: /dark mode/i }));
+    await userEvent.selectOptions(getByRole('combobox'), 'dark');
 
     await waitFor(() =>
       expect(localStorage.getItem(THEME_PENDING)).toBe('dark')
