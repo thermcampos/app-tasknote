@@ -22,7 +22,7 @@ public record UserResponse(
    * @return UserResponse instance.
    */
   public static UserResponse fromEntity(User user, String gravatarUrl) {
-    String theme = user.getTheme() == null ? "light" : user.getTheme();
+    String theme = user.getTheme() == null ? "system" : user.getTheme();
     return new UserResponse(
         user.getId(),
         user.getName(),

@@ -429,6 +429,29 @@ class AuthServiceTest {
   }
 
   @Test
+  @DisplayName("Patch user info patch user theme to system should succeed")
+  void patchUserInfo_systemTheme_shouldSucceed() {
+    String email = "user@domain.com";
+    when(authUtil.getCurrentUserEmail()).thenReturn(Optional.of(email));
+
+    User existing = new User();
+    existing.setId(919L);
+    existing.setEmail(email);
+    existing.setAdmin(false);
+    when(userRepository.findByEmail(email)).thenReturn(Optional.of(existing));
+    when(userRepository.save(any())).thenReturn(existing);
+
+    UserPatchRequest patchRequest =
+        new UserPatchRequest(null, null, null, null, null, "system", null);
+    UserResponse response = authService.patchUserInfo(patchRequest);
+
+    Assertions.assertNotNull(response);
+    Assertions.assertEquals("system", response.theme());
+    Assertions.assertEquals("system", existing.getTheme());
+    verify(userRepository, times(1)).save(existing);
+  }
+
+  @Test
   @DisplayName("Patch user info with invalid theme should fail")
   void patchUserInfo_invalidTheme_shouldFail() {
     String email = "user@domain.com";
@@ -465,7 +488,7 @@ class AuthServiceTest {
     UserResponse response = authService.patchUserInfo(patchRequest);
 
     Assertions.assertNotNull(response);
-    Assertions.assertEquals("light", response.theme());
+    Assertions.assertEquals("system", response.theme());
     Assertions.assertNull(existing.getTheme());
     verify(userRepository, times(0)).save(any());
   }
