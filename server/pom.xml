@@ -57,13 +57,13 @@
       X-BUILD-INFO header. Clearing it makes build-info fall back to the real build time.
     -->
     <project.build.outputTimestamp></project.build.outputTimestamp>
-    <failsafe.version>3.6.1</failsafe.version>
-    <surefire.version>3.6.1</surefire.version>
+    <failsafe.version>3.7.0</failsafe.version>
+    <surefire.version>3.7.0</surefire.version>
     <jacoco.version>0.8.16</jacoco.version>
     <checkstyle.version>3.6.0</checkstyle.version>
     <springboot.version>4.2.0</springboot.version>
     <jjwt.version>0.13.0</jjwt.version>
-    <flyway.version>13.13.0</flyway.version>
+    <flyway.version>13.14.0</flyway.version>
   </properties>
 
   <!-- Profiles -->
