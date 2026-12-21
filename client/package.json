@@ -13,15 +13,15 @@
   "repository": "https://github.com/thermcampos/app-tasknote",
   "private": true,
   "dependencies": {
-    "@milkdown/kit": "^7.24.0",
-    "@milkdown/react": "^7.24.0",
+    "@milkdown/kit": "^7.25.0",
+    "@milkdown/react": "^7.25.0",
     "@popperjs/core": "^2.11.8",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "bootstrap": "^5.3.9",
     "dompurify": "^3.5.1",
-    "i18next": "^27.2.11",
+    "i18next": "^27.2.12",
     "react": "^19.3.1",
     "react-bootstrap": "^2.10.10",
     "react-bootstrap-icons": "^1.11.6",
@@ -31,7 +31,7 @@
     "react-router": "^8.5.4",
     "react-router-bootstrap": "^0.26.3",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.3"
   },
   "scripts": {
     "start": "vite --host",
@@ -67,17 +67,17 @@
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.14",
+    "@testing-library/user-event": "^14.6.15",
     "@types/jest": "^30.0.0",
     "@types/react": "^19.3.3",
     "@types/react-router-bootstrap": "^0.26.8",
     "@vitest/coverage-v8": "^5.1.2",
-    "cypress": "^16.5.0",
+    "cypress": "^16.5.1",
     "globals": "^17.15.0",
-    "jsdom": "^31.0.0",
-    "oxlint": "^1.97.0",
-    "prettier": "^3.10.2",
-    "sass": "^1.108.2",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
     "source-map-support": "^0.5.21",
     "vitest": "^5.0.5"
   }
